@@ -24,3 +24,25 @@ fn for_in_string() {
     TypeChecker::check(&program).expect("type-check");
     assert_eq!(execute(&program).expect("execute"), "a\ne");
 }
+
+#[test]
+fn inclusive_range_handles_maximum_integer() {
+    let source = "for i in 9223372036854775807..=9223372036854775807 { print(i); }";
+    let program = parse(&lex(source).unwrap()).unwrap();
+    TypeChecker::check(&program).unwrap();
+    assert_eq!(execute(&program).unwrap(), "9223372036854775807");
+}
+
+#[test]
+fn headers_allow_nested_structs_and_identifier_conditions() {
+    let source = r#"
+        struct Item { enabled: Bool }
+        for item in [Item { enabled: true }] {
+            let active = item.enabled;
+            if active { print("yes"); }
+        }
+    "#;
+    let program = parse(&lex(source).unwrap()).unwrap();
+    TypeChecker::check(&program).unwrap();
+    assert_eq!(execute(&program).unwrap(), "yes");
+}
